@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RitGame</title>
+  <style>
+    /* -------------------- Light Pink-Blue Theme -------------------- */
+    :root{
+      --bg:#F6FAFF;          /* 背景浅色 */
+      --paper:#FFFFFF;       /* 卡片 */
+      --paper-2:#F1F6FF;     /* 次级纸面 */
+      --text:#1F2A44;        /* 文字深蓝 */
+      --muted:#6E7FA8;       /* 次级文字 */
+      --pri:#3DA2FF;         /* 天空蓝 */
+      --pri-2:#9DBDFF;       /* 淡蓝 */
+      --acc:#FF7BC2;         /* 糖果粉 */
+      --ring:rgba(61,162,255,.25);
+      --ring-2:rgba(255,123,194,.22);
+      --shadow:0 20px 40px rgba(61,162,255,.15), 0 8px 16px rgba(255,123,194,.10);
+      --radius:16px; --radius-sm:12px; --radius-lg:22px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; background:
+      radial-gradient(1200px 600px at 20% -10%, rgba(157,189,255,.38), transparent),
+      radial-gradient(800px 500px at 110% 20%, rgba(255,123,194,.32), transparent),
+      var(--bg);
+      color:var(--text); font:14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC","Hiragino Sans GB","Microsoft YaHei", Segoe UI, Roboto, Arial, sans-serif;
+    }
+    a{color:inherit; text-decoration:none}
+    .wrap{max-width:1200px; margin:0 auto; padding:0 20px}
+    .glass{background:rgba(255,255,255,.75); backdrop-filter:saturate(150%) blur(10px);}
+    .ring{border:1px solid var(--ring)}
+    .btn{display:inline-flex; align-items:center; justify-content:center; height:44px; padding:0 18px; border-radius:14px; cursor:pointer; border:1px solid var(--ring); background:linear-gradient(180deg, var(--pri), #5AB5FF); color:#05315A; font-weight:800; box-shadow:var(--shadow)}
+    .btn.ghost{background:#fff; color:var(--text); border-color:var(--ring)}
+    .btn.ghost:hover{background:var(--paper-2)}
+    .chip{display:inline-flex; height:28px; align-items:center; padding:0 12px; border-radius:999px; background:#fff; border:1px solid var(--ring); color:var(--muted); font-size:12px}
+    .chip.on{background:linear-gradient(90deg, rgba(61,162,255,.18), rgba(255,123,194,.18)); color:var(--text); border-color:var(--ring-2)}
+    .h1{font-size:48px; line-height:1.15; letter-spacing:.2px; margin:0}
+    .h2{font-size:24px; margin:0 0 8px 0}
+    .h3{font-size:16px; margin:0 0 4px 0}
+    .muted{color:var(--muted)}
+    .card{background:var(--paper); border:1px solid var(--ring); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+    .grid{display:grid; gap:18px}
+    @media(min-width:640px){ .h1{font-size:64px} .grid.g4{grid-template-columns:repeat(2,1fr)} }
+    @media(min-width:900px){ .grid.g4{grid-template-columns:repeat(4,1fr)} }
+    header{position:sticky; top:0; z-index:50;}
+    .nav{height:64px; display:flex; align-items:center; gap:20px}
+    .brand{font-weight:900; font-size:22px; letter-spacing:.3px}
+    .nav a.link{color:#36527A}
+    .nav a.link:hover{color:#0b2f66}
+    .search{margin-left:auto; height:40px; display:flex; align-items:center; gap:10px; padding:0 12px; border-radius:12px; background:#fff; border:1px solid var(--ring)}
+    .search input{background:transparent; border:none; outline:none; color:#0b2f66}
+    .hero{padding:54px 0 30px}
+    .hero-inner{display:grid; gap:28px}
+    @media(min-width:980px){.hero-inner{grid-template-columns:1.05fr .95fr; align-items:center}}
+    .hero-card{border-radius:22px; overflow:hidden; border:1px solid var(--ring); box-shadow:var(--shadow); background:#fff}
+    .tagline{font-size:13px; letter-spacing:.28em; color:#3da2ff}
+    .main{display:grid; grid-template-columns:1fr; gap:26px; padding:30px 0}
+    @media(min-width:980px){ .main{grid-template-columns:260px 1fr} }
+    .side .title{font-size:12px; text-transform:uppercase; letter-spacing:.2em; color:var(--muted); margin-bottom:8px}
+    .menu a, .menu summary{display:block; padding:10px 12px; border-radius:12px; color:#36527A}
+    .menu a:hover, .menu summary:hover{background:rgba(61,162,255,.10); color:#0b2f66}
+    details{border-radius:12px}
+    details>summary{cursor:pointer}
+    .cover{aspect-ratio:16/9; background:linear-gradient(135deg, rgba(61,162,255,.15), rgba(255,123,194,.15));}
+    .meta{display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:12px}
+    .badges{display:flex; gap:6px; flex-wrap:wrap}
+    .badge{padding:4px 8px; border-radius:999px; font-size:11px; border:1px solid var(--ring); background:#fff}
+    footer{border-top:1px solid var(--ring); padding:40px 0; color:var(--muted)}
+    .spark{position:absolute; inset:0; pointer-events:none; background:
+      radial-gradient(600px 280px at 20% 10%, rgba(255,123,194,.18), transparent),
+      radial-gradient(420px 220px at 90% 20%, rgba(157,189,255,.25), transparent)}
+    /* Store toolbar */
+    .toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+    .input{height:40px; border-radius:12px; background:#fff; border:1px solid var(--ring); padding:0 12px; outline:none; color:#0b2f66}
+    .select{height:40px; border-radius:12px; border:1px solid var(--ring); background:#fff; color:#0b2f66; padding:0 10px}
+  </style>
+</head>
+<body>
+  <header class="glass ring">
+    <div class="wrap nav">
+      <div class="brand">RitGame</div>
+      <a class="link" href="#/">首页</a>
+
+      <!-- 二级 / 三级：可点击下拉 -->
+      <div class="link-group" style="position:relative">
+        <a class="link" href="#/store" aria-haspopup="true">商店 ▾</a>
+        <div class="card" style="position:absolute; display:none; margin-top:10px; padding:12px; width:560px; grid-template-columns:1fr 1fr 1fr; gap:10px" onmouseleave="this.style.display='none'" id="menu-store">
+          <div>
+            <div class="muted" style="padding:4px 8px; font-size:12px; text-transform:uppercase; letter-spacing:.2em">分类</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:0 6px 8px">
+              <a class="chip" href="#/store/genre/动作">动作</a>
+              <a class="chip" href="#/store/genre/角色扮演">角色扮演</a>
+              <a class="chip" href="#/store/genre/策略">策略</a>
+              <a class="chip" href="#/store/genre/独立">独立</a>
+              <a class="chip" href="#/store/genre/音乐">音乐</a>
+              <a class="chip" href="#/store/genre/恋爱">恋爱</a>
+              <a class="chip" href="#/store/genre/冒险">冒险</a>
+              <a class="chip" href="#/store/genre/横版">横版</a>
+            </div>
+          </div>
+          <div>
+            <div class="muted" style="padding:4px 8px; font-size:12px; text-transform:uppercase; letter-spacing:.2em">平台</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:0 6px 8px">
+              <a class="chip" href="#/store/platform/PC">PC</a>
+              <a class="chip" href="#/store/platform/Web">Web</a>
+              <a class="chip" href="#/store/platform/Mobile">Mobile</a>
+              <a class="chip" href="#/store/platform/Switch">Switch</a>
+            </div>
+          </div>
+          <div>
+            <div class="muted" style="padding:4px 8px; font-size:12px; text-transform:uppercase; letter-spacing:.2em">标签</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:0 6px 8px">
+              <a class="chip" href="#/store/tag/机甲">机甲</a>
+              <a class="chip" href="#/store/tag/校园">校园</a>
+              <a class="chip" href="#/store/tag/和风">和风</a>
+              <a class="chip" href="#/store/tag/赛博">赛博</a>
+              <a class="chip" href="#/store/tag/治愈">治愈</a>
+              <a class="chip" href="#/store/tag/像素">像素</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a class="link" href="#/community">社区</a>
+      <a class="link" href="#/news">新闻</a>
+      <a class="link" href="#/about">关于</a>
+
+      <!-- 顶部搜索（全站检索） -->
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#6E7FA8"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1 0 9.5 16a6.47 6.47 0 0 0 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+        <input id="q-top" placeholder="搜索：标题 / 分类 / 标签 / 平台" aria-label="搜索" />
+      </div>
+    </div>
+  </header>
+
+  <div class="spark"></div>
+
+  <!-- Hero -->
+  <section class="hero wrap">
+    <div class="hero-inner">
+      <div>
+        <div class="tagline">ANIME • PINK × BLUE • SHOWCASE</div>
+        <h1 class="h1" style="margin-top:10px">RitGame · 二次元作品馆</h1>
+        <p class="muted" style="margin:12px 0 18px">完成度展示、风格标签、检索与多级菜单已就绪。适合直接作为你的成品展示与作品集。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap">
+          <a class="btn" href="#/store">进入商店</a>
+          <a class="btn ghost ring" href="#/news">查看更新</a>
+        </div>
+        <div style="margin-top:18px; display:flex; gap:8px; flex-wrap:wrap" aria-label="标签">
+          <span class="chip on"># 粉蓝主题</span>
+          <span class="chip"># 完成度高</span>
+          <span class="chip"># 二次元</span>
+          <span class="chip"># RitGame</span>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="cover" style="position:relative;">
+          <svg viewBox="0 0 800 450" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#9DBDFF"/><stop offset="1" stop-color="#FF7BC2"/></linearGradient>
+            </defs>
+            <rect x="0" y="0" width="800" height="450" fill="url(#g1)" opacity="0.18"/>
+            <g fill="#fff" opacity=".55">
+              <circle cx="120" cy="120" r="34"/><circle cx="220" cy="160" r="18"/><circle cx="170" cy="220" r="22"/>
+              <circle cx="620" cy="140" r="26"/><circle cx="560" cy="220" r="18"/><circle cx="520" cy="320" r="30"/>
+            </g>
+            <g stroke="#9DBDFF" stroke-width="2" opacity=".65">
+              <path d="M100 210h120l40-40h100M200 340h220l60-60"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main -->
+  <main class="wrap main">
+    <aside class="side">
+      <div class="title">目录</div>
+      <nav class="menu">
+        <a href="#/">主页</a>
+        <details open>
+          <summary>商店</summary>
+          <div style="padding-left:8px">
+            <a href="#/store">全部作品</a>
+            <details>
+              <summary>分类</summary>
+              <div style="padding-left:8px; display:grid; grid-template-columns:1fr 1fr; gap:4px">
+                <a href="#/store/genre/动作">动作</a>
+                <a href="#/store/genre/角色扮演">角色扮演</a>
+                <a href="#/store/genre/策略">策略</a>
+                <a href="#/store/genre/独立">独立</a>
+                <a href="#/store/genre/音乐">音乐</a>
+                <a href="#/store/genre/恋爱">恋爱</a>
+                <a href="#/store/genre/冒险">冒险</a>
+                <a href="#/store/genre/横版">横版</a>
+              </div>
+            </details>
+            <details>
+              <summary>平台</summary>
+              <div style="padding-left:8px; display:grid; grid-template-columns:1fr 1fr; gap:4px">
+                <a href="#/store/platform/PC">PC</a>
+                <a href="#/store/platform/Web">Web</a>
+                <a href="#/store/platform/Mobile">Mobile</a>
+                <a href="#/store/platform/Switch">Switch</a>
+              </div>
+            </details>
+            <details>
+              <summary>标签</summary>
+              <div style="padding-left:8px; display:grid; grid-template-columns:1fr 1fr; gap:4px">
+                <a href="#/store/tag/机甲">机甲</a>
+                <a href="#/store/tag/校园">校园</a>
+                <a href="#/store/tag/和风">和风</a>
+                <a href="#/store/tag/赛博">赛博</a>
+                <a href="#/store/tag/治愈">治愈</a>
+                <a href="#/store/tag/像素">像素</a>
+              </div>
+            </details>
+          </div>
+        </details>
+        <details>
+          <summary>社区</summary>
+          <div style="padding-left:8px">
+            <a href="#/community">动态</a>
+            <a href="#/leaderboards">排行榜</a>
+            <a href="#/achievements">成就</a>
+          </div>
+        </details>
+        <a href="#/news">新闻</a>
+        <a href="#/about">关于</a>
+      </nav>
+    </aside>
+
+    <section id="view"></section>
+  </main>
+
+  <footer>
+    <div class="wrap" style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px">
+      <div>
+        <div class="h3" style="font-weight:800; color:#0b2f66">RitGame</div>
+        <div class="muted">二次元作品馆 · © <span id="year"></span></div>
+      </div>
+      <div>
+        <div class="h3" style="font-weight:800; color:#0b2f66">探索</div>
+        <div class="muted">商店 · 排行榜 · 新闻</div>
+      </div>
+      <div>
+        <div class="h3" style="font-weight:800; color:#0b2f66">支持</div>
+        <div class="muted">帮助中心 · 条款 · 隐私</div>
+      </div>
+      <div>
+        <div class="h3" style="font-weight:800; color:#0b2f66">订阅</div>
+        <form onsubmit="event.preventDefault(); alert('已订阅更新');" style="display:flex; gap:8px">
+          <input placeholder="邮箱" class="input" style="flex:1" />
+          <button class="btn" style="height:40px">加入</button>
+        </form>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // hover 下拉菜单
+    const linkGroup = document.querySelector('.link-group');
+    const menu = document.getElementById('menu-store');
+    linkGroup.addEventListener('mouseenter', ()=> menu.style.display='grid');
+    linkGroup.addEventListener('mouseleave', ()=> menu.style.display='none');
+
+    // 数据（可替换为你的真实数据）
+    const SAMPLE = Array.from({length:20}).map((_,i)=>({ 
+      title:['樱风物语','星霜机甲','朝雾高校','霓虹彼端','绮想像素','恋语花札','光轨骑士','音律物语'][i%8] + ' · 篇章 ' + (i+1),
+      genre:['动作','角色扮演','策略','独立','音乐','恋爱','冒险','横版'][i%8],
+      platform:['PC','Web','Mobile','Switch'][i%4],
+      tag:['机甲','校园','和风','赛博','治愈','像素'][i%6],
+      year:2025 + (i%5),
+      rating: (35 + (i*7)%65)/10, // 3.5 - 9.9
+      status: i%3===0?'已发售':'可试玩'
+    }));
+
+    // 状态
+    const state = { q:'', genre:null, platform:null, tag:null, sort:'hot' };
+
+    // 工具
+    const badge = (t)=>`<span class="badge">${t}</span>`;
+    const card = (g)=>`<article class="card">
+        <div class="cover"></div>
+        <div style="padding:12px 12px 14px">
+          <h3 class="h3" style="font-weight:800; color:#0b2f66">${g.title}</h3>
+          <div class="badges" style="margin:6px 0 8px">${badge(g.genre)} ${badge(g.platform)} ${badge(g.tag)} ${badge(g.year)} ${badge(g.status)}</div>
+          <div class="meta">
+            <div class="muted">评分 ${g.rating.toFixed(1)} · 完成度展示</div>
+            <button class="btn" style="height:36px">查看</button>
+          </div>
+        </div>
+      </article>`;
+    const grid = (list)=>`<div class="grid g4">${list.map(card).join('')}</div>`;
+    const page = (title, toolbar='', content='')=>`
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px">
+        <h2 class="h2" style="font-weight:900; color:#0b2f66">${title}</h2>
+        <div class="muted">RitGame · ACG</div>
+      </div>
+      ${toolbar}
+      ${content}
+    `;
+
+    // 过滤与排序
+    function applyFilters() {
+      let list = SAMPLE.slice();
+      if (state.q) {
+        const q = state.q.toLowerCase();
+        list = list.filter(g => (g.title+g.genre+g.platform+g.tag).toLowerCase().includes(q));
+      }
+      if (state.genre) list = list.filter(g => g.genre === state.genre);
+      if (state.platform) list = list.filter(g => g.platform === state.platform);
+      if (state.tag) list = list.filter(g => g.tag === state.tag);
+
+      switch(state.sort){
+        case 'new': list.sort((a,b)=> b.year - a.year); break;
+        case 'rate': list.sort((a,b)=> b.rating - a.rating); break;
+        default: list.sort((a,b)=> (b.rating - a.rating) || (b.year - a.year)); // 热门
+      }
+      return list;
+    }
+
+    // 渲染商店工具栏（带搜索/筛选/排序）
+    function renderToolbar() {
+      const genreOptions = ['','动作','角色扮演','策略','独立','音乐','恋爱','冒险','横版']
+        .map(v=>`<option value="${v}">${v||'全部分类'}</option>`).join('');
+      const platformOptions = ['','PC','Web','Mobile','Switch']
+        .map(v=>`<option value="${v}">${v||'全部平台'}</option>`).join('');
+      const tagOptions = ['','机甲','校园','和风','赛博','治愈','像素']
+        .map(v=>`<option value="${v}">${v||'全部标签'}</option>`).join('');
+      const sortOptions = [
+        ['hot','热门'],['new','最新'],['rate','评分']
+      ].map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+
+      return `<div class="toolbar">
+        <input id="q-store" class="input" placeholder="搜标题/分类/标签/平台" value="${state.q}"/>
+        <select id="sel-genre" class="select">${genreOptions}</select>
+        <select id="sel-platform" class="select">${platformOptions}</select>
+        <select id="sel-tag" class="select">${tagOptions}</select>
+        <select id="sel-sort" class="select">${sortOptions}</select>
+        <button id="btn-reset" class="btn ghost" style="height:40px">重置</button>
+      </div>`;
+    }
+
+    const view = document.getElementById('view');
+    document.getElementById('year').textContent = new Date().getFullYear?.() || new Date().getFullYear;
+
+    function render(){
+      const h = location.hash || "#/";
+      // 顶部搜索同步到 state
+      const qTop = document.getElementById('q-top');
+      if (qTop) qTop.value = state.q;
+
+      // 分类/平台/标签深链
+      if(h.startsWith('#/store/genre/')){
+        state.genre = decodeURIComponent(h.split('/').pop());
+        state.platform = null; state.tag=null;
+        const toolbar = renderToolbar();
+        const list = applyFilters();
+        view.innerHTML = page(`商店 · 分类：${state.genre}`, toolbar, grid(list));
+        bindToolbar();
+        setToolbarValues();
+        return;
+      }
+      if(h.startsWith('#/store/platform/')){
+        state.platform = decodeURIComponent(h.split('/').pop());
+        state.genre = null; state.tag=null;
+        const toolbar = renderToolbar();
+        const list = applyFilters();
+        view.innerHTML = page(`商店 · 平台：${state.platform}`, toolbar, grid(list));
+        bindToolbar();
+        setToolbarValues();
+        return;
+      }
+      if(h.startsWith('#/store/tag/')){
+        state.tag = decodeURIComponent(h.split('/').pop());
+        state.genre = null; state.platform=null;
+        const toolbar = renderToolbar();
+        const list = applyFilters();
+        view.innerHTML = page(`商店 · 标签：${state.tag}`, toolbar, grid(list));
+        bindToolbar();
+        setToolbarValues();
+        return;
+      }
+
+      switch(h){
+        case '#/':
+          state.genre = state.platform = state.tag = null;
+          view.innerHTML = page('首页推荐', '', grid(SAMPLE.slice(0,8)) );
+          break;
+        case '#/store':
+          const toolbar = renderToolbar();
+          const list = applyFilters();
+          view.innerHTML = page('全部作品', toolbar, grid(list));
+          bindToolbar();
+          setToolbarValues();
+          break;
+        case '#/community':
+          view.innerHTML = page('社区动态', '', `<div class="card" style="padding:14px">暂无公告。欢迎提交你的二次元作品与截图。</div>`);
+          break;
+        case '#/leaderboards':
+          view.innerHTML = page('排行榜', '', `<div class="card" style="overflow:auto">
+            <table style="width:100%; border-collapse:collapse">
+              <thead style="background:#F1F6FF"><tr>
+                <th style="text-align:left; padding:10px">名次</th><th style="text-align:left; padding:10px">玩家</th><th style="text-align:left; padding:10px">分数</th></tr></thead>
+              <tbody>
+                ${Array.from({length:10}).map((_,i)=>`<tr style="border-top:1px solid var(--ring)"><td style="padding:10px">${i+1}</td><td style="padding:10px">Player_${i+1}</td><td style="padding:10px">${9800-i*123}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`);
+          break;
+        case '#/achievements':
+          view.innerHTML = page('成就', '', `<div class="grid" style="grid-template-columns:repeat(2,1fr); gap:12px">
+            ${Array.from({length:8}).map((_,i)=>`<div class="card" style="padding:14px">
+              <div class="h3" style="font-weight:800; color:#0b2f66">成就 #${i+1}</div>
+              <div class="muted">稀有度 ${(10+i*7)%90+10}%</div>
+              <div style="margin-top:8px; height:8px; background:#F1F6FF; border-radius:999px">
+                <div style="height:8px; width:${(20+i*9)%100}%; background:linear-gradient(90deg, var(--pri), var(--acc)); border-radius:999px"></div>
+              </div>
+            </div>`).join('')}
+          </div>`);
+          break;
+        case '#/news':
+          view.innerHTML = page('新闻 / 更新', '', `${Array.from({length:5}).map((_,i)=>`
+            <article class="card" style="padding:14px; margin-bottom:12px">
+              <div class="h3" style="font-weight:800; color:#0b2f66">版本 v${1+i}.0 发布</div>
+              <div class="muted" style="font-size:12px; margin-top:4px">2025-10-${10+i} · 公告</div>
+              <p class="muted" style="margin:10px 0 0">新增粉蓝主题、卡片光影、菜单分组；商店页支持检索、筛选与排序。</p>
+            </article>`).join('')}`);
+          break;
+        case '#/about':
+          view.innerHTML = page('关于', '', `<div class="card" style="padding:14px">这是一个<strong>完全离线</strong>、中国可直接打开的二次元风格游戏站展示模板。你可以替换文案与图片，把它部署到 GitHub Pages 或任意静态托管。</div>`);
+          break;
+        default:
+          view.innerHTML = page('未找到页面', '', `<div class="card" style="padding:14px">地址 <code>${h}</code> 不存在。</div>`);
+      }
+    }
+
+    function setToolbarValues(){
+      const g = document.getElementById('sel-genre'); if (g) g.value = state.genre || '';
+      const p = document.getElementById('sel-platform'); if (p) p.value = state.platform || '';
+      const t = document.getElementById('sel-tag'); if (t) t.value = state.tag || '';
+      const s = document.getElementById('sel-sort'); if (s) s.value = state.sort || 'hot';
+      const q = document.getElementById('q-store'); if (q) q.value = state.q || '';
+    }
+
+    function bindToolbar(){
+      const q = document.getElementById('q-store');
+      const qTop = document.getElementById('q-top');
+      const g = document.getElementById('sel-genre');
+      const p = document.getElementById('sel-platform');
+      const t = document.getElementById('sel-tag');
+      const s = document.getElementById('sel-sort');
+      const rst = document.getElementById('btn-reset');
+
+      function updateAndRender(){
+        const list = applyFilters();
+        const gridHtml = grid(list);
+        const toolbar = document.querySelector('.toolbar');
+        const header = document.querySelector('#view'); // container
+        // 只替换列表区域：找到 toolbar 后面的节点全部替换
+        const children = Array.from(header.children);
+        const idx = children.findIndex(el => el.classList && el.classList.contains('toolbar'));
+        if (idx !== -1) {
+          // 替换 idx 之后的内容
+          header.innerHTML = header.innerHTML.replace(/<div class="grid g4"[\\s\\S]*$/, gridHtml);
+        } else {
+          // 兜底重渲染
+          render();
+        }
+      }
+
+      q && q.addEventListener('input', (e)=>{ state.q = e.target.value.trim(); updateAndRender(); });
+      qTop && qTop.addEventListener('input', (e)=>{ state.q = e.target.value.trim(); if (location.hash.startsWith('#/store')) updateAndRender(); });
+      g && g.addEventListener('change', (e)=>{ state.genre = e.target.value || null; updateAndRender(); });
+      p && p.addEventListener('change', (e)=>{ state.platform = e.target.value || null; updateAndRender(); });
+      t && t.addEventListener('change', (e)=>{ state.tag = e.target.value || null; updateAndRender(); });
+      s && s.addEventListener('change', (e)=>{ state.sort = e.target.value; updateAndRender(); });
+      rst && rst.addEventListener('click', ()=>{ state.q=''; state.genre=null; state.platform=null; state.tag=null; state.sort='hot'; render(); });
+    }
+
+    addEventListener('hashchange', render);
+    render();
+  </script>
+</body>
+</html>
